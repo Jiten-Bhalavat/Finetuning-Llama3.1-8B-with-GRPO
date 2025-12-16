@@ -1,0 +1,85 @@
+# ============================================
+# GRPO Math Reasoning Training Configuration
+# ============================================
+# This configuration file contains all hyperparameters
+# for training the math reasoning model with GRPO.
+
+# Model Configuration
+model:
+  name: "unsloth/Meta-Llama-3.1-8B-bnb-4bit"
+  max_seq_length: 2048
+  load_in_4bit: true
+  dtype: null  # Auto-detect (float16 or bfloat16)
+
+# LoRA Configuration
+lora:
+  r: 16  # Rank of LoRA matrices
+  lora_alpha: 16  # Scaling factor
+  lora_dropout: 0  # No dropout for RL training
+  bias: "none"
+  target_modules:
+    - "q_proj"
+    - "k_proj"
+    - "v_proj"
+    - "o_proj"
+    - "gate_proj"
+    - "up_proj"
+    - "down_proj"
+  use_gradient_checkpointing: "unsloth"
+  random_state: 3407
+
+# GRPO Training Configuration
+training:
+  # Basic settings
+  output_dir: "./outputs/grpo_math_reasoning"
+  learning_rate: 5.0e-6
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 8
+  num_train_epochs: 1
+  max_steps: 500  # Set higher (1000-2000) for better results
+  
+  # GRPO specific
+  num_generations: 4  # Generations per prompt for GRPO
+  max_prompt_length: 512
+  max_completion_length: 512
+  
+  # Optimization
+  optim: "adamw_8bit"
+  warmup_ratio: 0.1
+  weight_decay: 0.01
+  lr_scheduler_type: "cosine"
+  
+  # Logging
+  logging_steps: 10
+  save_steps: 100
+  save_total_limit: 3
+  
+  # Reproducibility
+  seed: 42
+  
+  # Experiment tracking
+  report_to: "none"  # Change to "wandb" for Weights & Biases
+
+# Reward Function Weights
+rewards:
+  correctness_weight: 1.0  # Most important
+  format_weight: 0.3
+  reasoning_weight: 0.2
+
+# Dataset Configuration
+dataset:
+  name: "openai/gsm8k"
+  split: "main"
+  
+# Evaluation Configuration
+evaluation:
+  num_samples: 100  # Samples for evaluation
+  temperature: 0.7
+  max_new_tokens: 512
+
+# Export Configuration
+export:
+  hf_format: true
+  gguf_format: true
+  quantization_method: "q4_k_m"  # For GGUF export
+
