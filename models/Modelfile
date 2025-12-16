@@ -1,0 +1,32 @@
+# Ollama Modelfile for Math Reasoning Model
+# 
+# Usage:
+#   1. After training, your GGUF model will be in models/math_reasoning_llama_gguf/
+#   2. Update the FROM path below to point to your .gguf file
+#   3. Run: ollama create math-reasoning -f models/Modelfile
+#   4. Use: ollama run math-reasoning
+
+# Point this to your GGUF model file
+FROM ./math_reasoning_llama_gguf/unsloth.Q4_K_M.gguf
+
+# Model parameters
+PARAMETER temperature 0.7
+PARAMETER top_p 0.9
+PARAMETER top_k 40
+PARAMETER num_predict 512
+PARAMETER stop "<|eot_id|>"
+
+# System prompt for math reasoning
+SYSTEM """You are a math expert. Solve the following math problem step by step.
+Think through each step carefully before giving your final answer.
+After your reasoning, provide the final numerical answer in the format: #### [number]"""
+
+# Template for Llama 3.1 chat format
+TEMPLATE """<|begin_of_text|><|start_header_id|>system<|end_header_id|>
+
+{{ .System }}<|eot_id|><|start_header_id|>user<|end_header_id|>
+
+{{ .Prompt }}<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+{{ .Response }}<|eot_id|>"""
+
